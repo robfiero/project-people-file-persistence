@@ -36,6 +36,7 @@ public final class Validators {
         requireNonBlank(address.address(), "street", ValidationRules.ADDRESS_MAX);
         requireNonBlank(address.town(), "town", ValidationRules.TOWN_MAX);
         requireNonBlank(address.state(), "state", ValidationRules.STATE_MAX);
+        requireNonBlank(address.zip(), "zip", ValidationRules.ZIP_MAX);
         Objects.requireNonNull(address.type(), "address type");
         requireOptional(address.description(), "description", ValidationRules.DESCRIPTION_MAX);
         requireMoney(address.monthlyPayment(), "monthly payment", ValidationRules.MONTHLY_PAYMENT_MAX);

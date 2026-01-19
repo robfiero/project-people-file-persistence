@@ -37,6 +37,8 @@
         <version>3.2.5</version>
         <configuration>
           <useModulePath>false</useModulePath>
+          <printSummary>true</printSummary>
+          <reportFormat>brief</reportFormat>
         </configuration>
       </plugin>
     </plugins>

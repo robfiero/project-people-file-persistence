@@ -40,6 +40,7 @@ public final class AddressCommand implements Command {
             case "delete" -> deleteAddress(args.subList(1, args.size()));
             case "get" -> formatAddress(getAddress(args.subList(1, args.size())));
             case "list" -> formatAddresses(listAddresses(args.subList(1, args.size())), args.subList(1, args.size()));
+            case "count" -> countAddresses();
             default -> throw new IllegalArgumentException("Unknown action: " + action);
         };
     }
@@ -48,12 +49,12 @@ public final class AddressCommand implements Command {
         return """
                 IDs are auto-generated on create; use list/get to see them.
                 address create --person-id <text:1-50> --street <text:1-500> --town <text:1-100>
-                               --state <text:1-50>
+                               --state <text:1-50> --zip <text:1-10>
                                --type <house|apartment|condo|flat|other> --owns <true|false> --primary <true|false>
                                --monthly-payment <number:0-1000000.00> --bedrooms <number:0-100>
                                --bathrooms <number:0-100> [--description <text:1-500>]
                 address update --person-id <text:1-50> --id <text:1-50> --street <text:1-500> --town <text:1-100>
-                               --state <text:1-50>
+                               --state <text:1-50> --zip <text:1-10>
                                --type <house|apartment|condo|flat|other> --owns <true|false> --primary <true|false>
                                --monthly-payment <number:0-1000000.00> --bedrooms <number:0-100>
                                --bathrooms <number:0-100> [--description <text:1-500>]
@@ -61,6 +62,7 @@ public final class AddressCommand implements Command {
                 address get --person-id <text:1-50> --id <text:1-50>
                 address list --person-id <text:1-50>
                 address list [--street <text>] [--street-contains <text>] [--town <text>] [--state <text>]
+                address count
                 """;
     }
 
@@ -112,6 +114,7 @@ public final class AddressCommand implements Command {
         String street = CliArgs.require(map, "street");
         String town = CliArgs.require(map, "town");
         String state = CliArgs.require(map, "state");
+        String zip = CliArgs.require(map, "zip");
         AddressType type = CliArgs.parseEnum(AddressType.class, CliArgs.require(map, "type"));
         String description = CliArgs.optional(map, "description");
         boolean owns = CliArgs.parseBoolean(map, "owns");
@@ -119,7 +122,7 @@ public final class AddressCommand implements Command {
         BigDecimal monthly = CliArgs.parseMoney(map, "monthly-payment");
         int bedrooms = CliArgs.parseInt(map, "bedrooms");
         int bathrooms = CliArgs.parseInt(map, "bathrooms");
-        return new Address(id, personId, street, town, state, type, description, owns, primary, monthly, bedrooms,
+        return new Address(id, personId, street, town, state, zip, type, description, owns, primary, monthly, bedrooms,
                 bathrooms);
     }
 
@@ -140,36 +143,38 @@ public final class AddressCommand implements Command {
         }
         StringBuilder sb = new StringBuilder();
         if (isFiltered) {
-            sb.append(String.format("%-36s  %-10s  %-6s  %-8s  %-20s  %-14s  %-8s%n",
-                    "ID", "Type", "Beds", "Baths", "Street", "Town", "State"));
-            sb.append(String.format("%-36s  %-10s  %-6s  %-8s  %-20s  %-14s  %-8s%n",
+            sb.append(String.format("%-36s  %-10s  %-6s  %-8s  %-20s  %-14s  %-8s  %-10s%n",
+                    "ID", "Type", "Beds", "Baths", "Street", "Town", "State", "Zip"));
+            sb.append(String.format("%-36s  %-10s  %-6s  %-8s  %-20s  %-14s  %-8s  %-10s%n",
                     "-".repeat(36), "-".repeat(10), "-".repeat(6), "-".repeat(8),
-                    "-".repeat(20), "-".repeat(14), "-".repeat(8)));
+                    "-".repeat(20), "-".repeat(14), "-".repeat(8), "-".repeat(10)));
             for (Address address : addresses) {
-                sb.append(String.format("%-36s  %-10s  %-6d  %-8d  %-20s  %-14s  %-8s%n",
+                sb.append(String.format("%-36s  %-10s  %-6d  %-8d  %-20s  %-14s  %-8s  %-10s%n",
                         address.id(),
                         address.type(),
                         address.bedrooms(),
                         address.bathrooms(),
                         truncate(address.address(), 20),
                         truncate(address.town(), 14),
-                        truncate(address.state(), 8)));
+                        truncate(address.state(), 8),
+                        truncate(address.zip(), 10)));
             }
         } else {
-            sb.append(String.format("%-36s  %-7s  %-6s  %-10s  %-6s  %-8s  %-24s%n",
-                    "ID", "Primary", "Owns", "Type", "Beds", "Baths", "Street"));
-            sb.append(String.format("%-36s  %-7s  %-6s  %-10s  %-6s  %-8s  %-24s%n",
+            sb.append(String.format("%-36s  %-7s  %-6s  %-10s  %-6s  %-8s  %-24s  %-10s%n",
+                    "ID", "Primary", "Owns", "Type", "Beds", "Baths", "Street", "Zip"));
+            sb.append(String.format("%-36s  %-7s  %-6s  %-10s  %-6s  %-8s  %-24s  %-10s%n",
                     "-".repeat(36), "-".repeat(7), "-".repeat(6), "-".repeat(10),
-                    "-".repeat(6), "-".repeat(8), "-".repeat(24)));
+                    "-".repeat(6), "-".repeat(8), "-".repeat(24), "-".repeat(10)));
             for (Address address : addresses) {
-                sb.append(String.format("%-36s  %-7s  %-6s  %-10s  %-6d  %-8d  %-24s%n",
+                sb.append(String.format("%-36s  %-7s  %-6s  %-10s  %-6d  %-8d  %-24s  %-10s%n",
                         address.id(),
                         address.primary() ? "yes" : "no",
                         address.owns() ? "yes" : "no",
                         address.type(),
                         address.bedrooms(),
                         address.bathrooms(),
-                        truncate(address.address(), 24)));
+                        truncate(address.address(), 24),
+                        truncate(address.zip(), 10)));
             }
         }
         return sb.toString();
@@ -189,6 +194,7 @@ public final class AddressCommand implements Command {
         sb.append("Street: ").append(address.address()).append(System.lineSeparator());
         sb.append("Town: ").append(address.town()).append(System.lineSeparator());
         sb.append("State: ").append(address.state()).append(System.lineSeparator());
+        sb.append("Zip: ").append(address.zip()).append(System.lineSeparator());
         sb.append("Type: ").append(address.type()).append(System.lineSeparator());
         sb.append("Description: ").append(nullToEmpty(address.description())).append(System.lineSeparator());
         sb.append("Owns: ").append(address.owns()).append(System.lineSeparator());
@@ -197,6 +203,10 @@ public final class AddressCommand implements Command {
         sb.append("Bedrooms: ").append(address.bedrooms()).append(System.lineSeparator());
         sb.append("Bathrooms: ").append(address.bathrooms());
         return sb.toString();
+    }
+
+    private String countAddresses() {
+        return String.valueOf(api.listAddressesFiltered(null, null, null, null).size());
     }
 
     private String nullToEmpty(String value) {

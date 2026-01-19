@@ -47,6 +47,7 @@ public final class PersonCommand implements Command {
             case "get" -> formatPerson(getPerson(args.subList(1, args.size())));
             case "list" -> formatPeople(api.listPeople());
             case "picture" -> setPicture(args.subList(1, args.size()));
+            case "count" -> countPeople();
             default -> throw new IllegalArgumentException("Unknown action: " + action);
         };
     }
@@ -66,6 +67,7 @@ public final class PersonCommand implements Command {
                 person delete --id <text:1-50>
                 person get --id <text:1-50>
                 person list
+                person count
                 """;
     }
 
@@ -169,6 +171,10 @@ public final class PersonCommand implements Command {
         return sb.toString();
     }
 
+    private String countPeople() {
+        return String.valueOf(api.listPeople().size());
+    }
+
     private String truncate(String value, int max) {
         if (value.length() <= max) {
             return value;
@@ -214,20 +220,21 @@ public final class PersonCommand implements Command {
             return a.address().compareToIgnoreCase(b.address());
         });
         StringBuilder sb = new StringBuilder();
-        sb.append(String.format("%-36s  %-7s  %-6s  %-10s  %-6s  %-8s  %-24s%n",
-                "ID", "Primary", "Owns", "Type", "Beds", "Baths", "Address"));
-        sb.append(String.format("%-36s  %-7s  %-6s  %-10s  %-6s  %-8s  %-24s%n",
+        sb.append(String.format("%-36s  %-7s  %-6s  %-10s  %-6s  %-8s  %-24s  %-10s%n",
+                "ID", "Primary", "Owns", "Type", "Beds", "Baths", "Address", "Zip"));
+        sb.append(String.format("%-36s  %-7s  %-6s  %-10s  %-6s  %-8s  %-24s  %-10s%n",
                 "-".repeat(36), "-".repeat(7), "-".repeat(6), "-".repeat(10),
-                "-".repeat(6), "-".repeat(8), "-".repeat(24)));
+                "-".repeat(6), "-".repeat(8), "-".repeat(24), "-".repeat(10)));
         for (com.people.domain.Address address : addresses) {
-            sb.append(String.format("%-36s  %-7s  %-6s  %-10s  %-6d  %-8d  %-24s%n",
+            sb.append(String.format("%-36s  %-7s  %-6s  %-10s  %-6d  %-8d  %-24s  %-10s%n",
                     address.id(),
                     address.primary() ? "yes" : "no",
                     address.owns() ? "yes" : "no",
                     address.type(),
                     address.bedrooms(),
                     address.bathrooms(),
-                    truncate(address.address(), 24)));
+                    truncate(address.address(), 24),
+                    truncate(address.zip(), 10)));
         }
         return sb.toString().trim();
     }

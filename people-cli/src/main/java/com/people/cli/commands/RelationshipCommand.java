@@ -39,6 +39,7 @@ public final class RelationshipCommand implements Command {
             case "delete" -> deleteRelationship(args.subList(1, args.size()));
             case "get" -> formatRelationship(getRelationship(args.subList(1, args.size())));
             case "list" -> formatRelationships(listRelationships(args.subList(1, args.size())));
+            case "count" -> countRelationships();
             default -> throw new IllegalArgumentException("Unknown action: " + action);
         };
     }
@@ -53,6 +54,7 @@ public final class RelationshipCommand implements Command {
                 relationship delete --person-id <text:1-50> --id <text:1-50>
                 relationship get --person-id <text:1-50> --id <text:1-50>
                 relationship list --person-id <text:1-50>
+                relationship count
                 """;
     }
 
@@ -121,5 +123,13 @@ public final class RelationshipCommand implements Command {
         sb.append("Related Person ID: ").append(relationship.relatedPersonId()).append(System.lineSeparator());
         sb.append("Type: ").append(relationship.type());
         return sb.toString();
+    }
+
+    private String countRelationships() {
+        int total = 0;
+        for (var person : api.listPeople()) {
+            total += api.listRelationships(person.id()).size();
+        }
+        return String.valueOf(total);
     }
 }

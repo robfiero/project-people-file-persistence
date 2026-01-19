@@ -8,6 +8,7 @@ public final class ValidationRules {
     public static final int ADDRESS_MAX = 500;
     public static final int TOWN_MAX = 100;
     public static final int STATE_MAX = 50;
+    public static final int ZIP_MAX = 10;
     public static final int DESCRIPTION_MAX = 500;
     public static final int PREFERRED_GENDER_OTHER_MAX = 50;
 

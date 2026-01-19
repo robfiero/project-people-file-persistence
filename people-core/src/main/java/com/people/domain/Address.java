@@ -8,6 +8,7 @@ public record Address(
         String address,
         String town,
         String state,
+        String zip,
         AddressType type,
         String description,
         boolean owns,

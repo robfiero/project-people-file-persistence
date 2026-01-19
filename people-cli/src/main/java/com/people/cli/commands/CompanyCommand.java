@@ -33,6 +33,7 @@ public final class CompanyCommand implements Command {
         String action = args.get(0).toLowerCase();
         return switch (action) {
             case "list" -> formatCompanies(api.listCompanies());
+            case "count" -> countCompanies();
             default -> throw new IllegalArgumentException("Unknown action: " + action);
         };
     }
@@ -40,6 +41,7 @@ public final class CompanyCommand implements Command {
     private String usage() {
         return """
                 company list
+                company count
                 """;
     }
 
@@ -69,5 +71,9 @@ public final class CompanyCommand implements Command {
             return value;
         }
         return value.substring(0, Math.max(0, max - 3)) + "...";
+    }
+
+    private String countCompanies() {
+        return String.valueOf(api.listCompanies().size());
     }
 }

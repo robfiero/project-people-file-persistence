@@ -93,7 +93,7 @@ public final class PeopleService implements PeopleApi {
     public Address createAddress(Address address) {
         rejectProvidedId(address.id(), "address id");
         Address created = new Address(generateId(), address.personId(), address.address(), address.town(),
-                address.state(), address.type(), address.description(), address.owns(), address.primary(),
+                address.state(), address.zip(), address.type(), address.description(), address.owns(), address.primary(),
                 address.monthlyPayment(), address.bedrooms(),
                 address.bathrooms());
         Validators.validateAddress(created);

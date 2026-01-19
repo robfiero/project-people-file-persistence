@@ -41,6 +41,7 @@ public final class EmploymentCommand implements Command {
             case "delete" -> deleteEmployment(args.subList(1, args.size()));
             case "get" -> formatEmployment(getEmployment(args.subList(1, args.size())));
             case "list" -> formatEmployments(listEmployments(args.subList(1, args.size())));
+            case "count" -> countEmployments();
             default -> throw new IllegalArgumentException("Unknown action: " + action);
         };
     }
@@ -61,6 +62,7 @@ public final class EmploymentCommand implements Command {
                 employment delete --person-id <text:1-50> --id <text:1-50>
                 employment get --person-id <text:1-50> --id <text:1-50>
                 employment list --person-id <text:1-50>
+                employment count
                 """;
     }
 
@@ -173,6 +175,10 @@ public final class EmploymentCommand implements Command {
         sb.append("Start Date: ").append(employment.startDate().format(formatter)).append(System.lineSeparator());
         sb.append("End Date: ").append(employment.endDate() == null ? "" : employment.endDate().format(formatter));
         return sb.toString();
+    }
+
+    private String countEmployments() {
+        return String.valueOf(api.listAllEmployments().size());
     }
 
     private String nullToEmpty(String value) {
