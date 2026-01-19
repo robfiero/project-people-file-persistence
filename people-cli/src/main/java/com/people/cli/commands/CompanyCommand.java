@@ -32,8 +32,14 @@ public final class CompanyCommand implements Command {
         }
         String action = args.get(0).toLowerCase();
         return switch (action) {
-            case "list" -> formatCompanies(api.listCompanies());
-            case "count" -> countCompanies();
+            case "list" -> {
+                requireNoExtraArgs(args, "list");
+                yield formatCompanies(api.listCompanies());
+            }
+            case "count" -> {
+                requireNoExtraArgs(args, "count");
+                yield countCompanies();
+            }
             default -> throw new IllegalArgumentException("Unknown action: " + action);
         };
     }
@@ -75,5 +81,11 @@ public final class CompanyCommand implements Command {
 
     private String countCompanies() {
         return String.valueOf(api.listCompanies().size());
+    }
+
+    private void requireNoExtraArgs(List<String> args, String action) {
+        if (args.size() > 1) {
+            throw new IllegalArgumentException("Unexpected arguments for company " + action);
+        }
     }
 }

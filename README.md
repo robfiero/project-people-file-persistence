@@ -12,30 +12,32 @@ That's where it started, but I added quite a bit more.  See those details in the
 
 All told, this project from start to finish probably took me less than 3 hours, which included lunch and a few breaks to do other things.
 
+**NOTE: OK, I probably could have done this in another repo, but I decided to add support for code coverage reports and enhance the code coverage metrics.  They started at around 60% and are closer to 90% now.  I'm going to include the JaCoCo code coverage summary below the metrics.  This extra work was probably another hour or so.
+
 ## Here is the output from my code metrics project.  I've found it interesting to see what code was generated as well as the amount of code to complete various projects. 
 
 ```
 Root: /<redacted>/Coding Projects/people/project-people-file-persistence
 Profile: all
-Files counted: 48
-Total size: 165.2 KB
+Files counted: 49
+Total size: 185.7 KB
 Text files skipped (binary/unreadable): 0
 Tool files excluded: 2
 
 Line counts (heuristic):
-  Total:   4410
-  Code:    3844
+  Total:   4869
+  Code:    4254
   Comment: 5
-  Blank:   561
+  Blank:   610
 
 By extension:
-  .java      files=    38  lines=     4131  code=     3615  cmt=        0  blank=      516
-  .sh        files=     5  lines=       28  code=       16  cmt=        5  blank=        7
-  .xml       files=     4  lines=      136  code=      122  cmt=        0  blank=       14
-  .md        files=     1  lines=      115  code=       91  cmt=        0  blank=       24
+  .java      files=    39  lines=     4492  code=     3936  cmt=        0  blank=      556
+  .sh        files=     5  lines=       56  code=       42  cmt=        5  blank=        9
+  .xml       files=     4  lines=      161  code=      147  cmt=        0  blank=       14
+  .md        files=     1  lines=      160  code=      129  cmt=        0  blank=       31
 
 Top 10 largest files:
-    17.4 KB  people-tests/src/test/java/com/people/tests/CliCommandTest.java
+    22.7 KB  people-tests/src/test/java/com/people/tests/CliCommandTest.java
     13.8 KB  people-cli/src/main/java/com/people/cli/SeedData.java
     13.7 KB  people-tests/src/test/java/com/people/tests/PeopleServiceTest.java
     13.0 KB  people-core/src/main/java/com/people/service/PeopleService.java
@@ -44,10 +46,10 @@ Top 10 largest files:
     12.1 KB  people-cli/src/main/java/com/people/cli/commands/DataCommand.java
      9.9 KB  people-cli/src/main/java/com/people/cli/commands/AddressCommand.java
      8.3 KB  people-cli/src/main/java/com/people/cli/commands/EmploymentCommand.java
-     6.5 KB  people-core/src/main/java/com/people/service/Validators.java
+     8.0 KB  people-tests/src/test/java/com/people/tests/CoverageBoostTest.java
 
 Top 10 longest files (by total lines):
-        463 lines  people-tests/src/test/java/com/people/tests/CliCommandTest.java
+        611 lines  people-tests/src/test/java/com/people/tests/CliCommandTest.java
         340 lines  people-core/src/main/java/com/people/service/PeopleService.java
         338 lines  people-cli/src/main/java/com/people/cli/data/DataJson.java
         327 lines  people-tests/src/test/java/com/people/tests/PeopleServiceTest.java
@@ -56,9 +58,16 @@ Top 10 longest files (by total lines):
         275 lines  people-cli/src/main/java/com/people/cli/SeedData.java
         228 lines  people-cli/src/main/java/com/people/cli/data/JsonParser.java
         215 lines  people-cli/src/main/java/com/people/cli/commands/AddressCommand.java
-        187 lines  people-cli/src/main/java/com/people/cli/commands/EmploymentCommand.java
+        188 lines  people-tests/src/test/java/com/people/tests/CoverageBoostTest.java
+```
 
-
+## Code Coverage Summary
+```
+JaCoCo coverage summary:
+  Instructions: 93.49% (9523/10186)
+  Branches: 77.00% (472/613)
+  Lines: 91.94% (1517/1650)
+  Methods: 89.89% (240/267)
 ```
 
 ## Original prompt to create this project and files:

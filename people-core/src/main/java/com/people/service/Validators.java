@@ -37,6 +37,7 @@ public final class Validators {
         requireNonBlank(address.town(), "town", ValidationRules.TOWN_MAX);
         requireNonBlank(address.state(), "state", ValidationRules.STATE_MAX);
         requireNonBlank(address.zip(), "zip", ValidationRules.ZIP_MAX);
+        requireZipFormat(address.zip());
         Objects.requireNonNull(address.type(), "address type");
         requireOptional(address.description(), "description", ValidationRules.DESCRIPTION_MAX);
         requireMoney(address.monthlyPayment(), "monthly payment", ValidationRules.MONTHLY_PAYMENT_MAX);
@@ -137,6 +138,18 @@ public final class Validators {
         }
         if (value.compareTo(BigDecimal.ZERO) < 0 || value.compareTo(BigDecimal.valueOf(max)) > 0) {
             throw new IllegalArgumentException(label + " must be between 0 and " + max);
+        }
+    }
+
+    private static void requireZipFormat(String zip) {
+        String trimmed = zip.trim();
+        boolean fiveDigits = trimmed.length() == 5 && trimmed.chars().allMatch(Character::isDigit);
+        boolean nineDigits = trimmed.length() == 10
+                && trimmed.charAt(5) == '-'
+                && trimmed.substring(0, 5).chars().allMatch(Character::isDigit)
+                && trimmed.substring(6).chars().allMatch(Character::isDigit);
+        if (!fiveDigits && !nineDigits) {
+            throw new IllegalArgumentException("zip must be 5 digits or 5+4 format");
         }
     }
 }

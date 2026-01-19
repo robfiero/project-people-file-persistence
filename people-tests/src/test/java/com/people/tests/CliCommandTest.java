@@ -336,6 +336,7 @@ public class CliCommandTest {
         assertTrue(usage.contains("company list"));
 
         assertThrows(IllegalArgumentException.class, () -> command.execute(List.of("bogus"), null));
+        assertThrows(IllegalArgumentException.class, () -> command.execute(List.of("list", "extra"), null));
     }
 
     @Test
@@ -401,6 +402,153 @@ public class CliCommandTest {
         assertTrue(usage.contains("person create"));
 
         assertThrows(IllegalArgumentException.class, () -> command.execute(List.of("bogus"), null));
+    }
+
+    @Test
+    void personCommandValidationAndFormattingEdges() throws Exception {
+        PeopleApi api = PeopleService.createInMemory();
+        PersonCommand command = new PersonCommand(api);
+
+        String emptyList = (String) command.execute(List.of("list"), null);
+        assertEquals("No people found.", emptyList);
+
+        assertThrows(IllegalArgumentException.class, () -> command.execute(List.of(
+                "create",
+                "--id", "p1",
+                "--first", "Ada",
+                "--last", "Lovelace",
+                "--dob", "12-10-1815",
+                "--gender", "female",
+                "--preferred-gender", "female"
+        ), null));
+
+        assertThrows(IllegalArgumentException.class, () -> command.execute(List.of(
+                "create",
+                "--first", "Ada",
+                "--last", "Lovelace",
+                "--dob", "12-10-1815",
+                "--gender", "female",
+                "--preferred-gender", "other"
+        ), null));
+
+        Person person = (Person) command.execute(List.of(
+                "create",
+                "--first", "Ada",
+                "--middle", "M.",
+                "--last", "Lovelace",
+                "--dob", "12-10-1815",
+                "--gender", "female",
+                "--preferred-gender", "other",
+                "--preferred-gender-other", "other-label"
+        ), null);
+
+        assertThrows(IllegalArgumentException.class, () -> command.execute(List.of(
+                "update",
+                "--id", person.id(),
+                "--first", "Ada",
+                "--last", "Lovelace",
+                "--dob", "12-10-1815",
+                "--gender", "female",
+                "--preferred-gender", "female",
+                "--picture", "x.jpg"
+        ), null));
+
+        assertThrows(IllegalArgumentException.class, () -> command.execute(List.of(
+                "picture",
+                "--id", person.id(),
+                "--file", "photo.gif"
+        ), null));
+
+        assertThrows(IllegalArgumentException.class, () -> command.execute(List.of(
+                "picture",
+                "--id", person.id(),
+                "--file", "missing.jpg"
+        ), null));
+
+        Path temp = Files.createTempFile("people-picture", ".jpeg");
+        command.execute(List.of(
+                "picture",
+                "--id", person.id(),
+                "--file", temp.toString()
+        ), null);
+
+        AddressCommand addressCommand = new AddressCommand(api);
+        addressCommand.execute(List.of(
+                "create",
+                "--person-id", person.id(),
+                "--street", "123 Main St",
+                "--town", "Boston",
+                "--state", "MA",
+                "--zip", "02110",
+                "--type", "house",
+                "--owns", "true",
+                "--primary", "true",
+                "--monthly-payment", "0",
+                "--bedrooms", "3",
+                "--bathrooms", "2"
+        ), null);
+        addressCommand.execute(List.of(
+                "create",
+                "--person-id", person.id(),
+                "--street", "456 Pine St",
+                "--town", "Boston",
+                "--state", "MA",
+                "--zip", "02111",
+                "--type", "apartment",
+                "--owns", "false",
+                "--primary", "false",
+                "--monthly-payment", "1200",
+                "--bedrooms", "2",
+                "--bathrooms", "1"
+        ), null);
+
+        EmploymentCommand employmentCommand = new EmploymentCommand(api);
+        employmentCommand.execute(List.of(
+                "create",
+                "--person-id", person.id(),
+                "--name", "Acme",
+                "--address", "1 Main St",
+                "--job-title", "Engineer",
+                "--pay-type", "salary",
+                "--rate", "90000",
+                "--current", "true",
+                "--start-date", "01-01-2020"
+        ), null);
+        employmentCommand.execute(List.of(
+                "create",
+                "--person-id", person.id(),
+                "--name", "Beta",
+                "--address", "2 Main St",
+                "--job-title", "Analyst",
+                "--pay-type", "hourly",
+                "--rate", "40",
+                "--current", "false",
+                "--start-date", "01-01-2018",
+                "--end-date", "01-01-2019"
+        ), null);
+
+        RelationshipCommand relationshipCommand = new RelationshipCommand(api);
+        Person other = (Person) command.execute(List.of(
+                "create",
+                "--first", "Grace",
+                "--last", "Hopper",
+                "--dob", "12-09-1906",
+                "--gender", "female",
+                "--preferred-gender", "female"
+        ), null);
+        relationshipCommand.execute(List.of(
+                "create",
+                "--person-id", person.id(),
+                "--related-person-id", other.id(),
+                "--type", "cousin"
+        ), null);
+
+        String personDetails = (String) command.execute(List.of(
+                "get",
+                "--id", person.id()
+        ), null);
+        assertTrue(personDetails.contains("Addresses:"));
+        assertTrue(personDetails.contains("Employment:"));
     }
 
     @Test
